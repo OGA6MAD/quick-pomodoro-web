@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Pomodoro Timer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      background: #0f172a; color: #f8fafc;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #1e293b; padding: 2.5rem; border-radius: 16px;
+      text-align: center; width: 340px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 1.2rem; color: #94a3b8; margin-bottom: 1rem; letter-spacing: 1px; }
+    #timer { font-size: 4rem; font-weight: 700; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+    button {
+      padding: 0.65rem 1.25rem; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    #startBtn { background: #3b82f6; color: #fff; }
+    #resetBtn { background: #334155; color: #e2e8f0; }
+    .modes { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+    .mode-btn { background: transparent; color: #94a3b8; font-size: 0.85rem; padding: 0.4rem 0.75rem; }
+    .mode-btn.active { background: #334155; color: #fff; }
+    .stats { margin-top: 1.5rem; font-size: 0.85rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>FOCUS TIMER</h1>
+    <div class="modes">
+      <button class="mode-btn active" onclick="setMode(25, this)">Focus</button>
+      <button class="mode-btn" onclick="setMode(5, this)">Short Break</button>
+      <button class="mode-btn" onclick="setMode(15, this)">Long Break</button>
+    </div>
+    <div id="timer">25:00</div>
+    <div class="controls">
+      <button id="startBtn" onclick="toggleTimer()">Start</button>
+      <button id="resetBtn" onclick="resetTimer()">Reset</button>
+    </div>
+    <div class="stats">Sessions completed: <span id="count">0</span></div>
+  </div>
+
+  <script>
+    let duration = 25 * 60;
+    let timeLeft = duration;
+    let timerId = null;
+    let sessions = 0;
+
+    const timerEl = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const countEl = document.getElementById('count');
+
+    function updateDisplay() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      const s = String(timeLeft % 60).padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+    }
+
+    function setMode(minutes, btn) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      clearInterval(timerId);
+      timerId = null;
+      startBtn.textContent = 'Start';
+      duration = minutes * 60;
+      timeLeft = duration;
+      updateDisplay();
+    }
+
+    function toggleTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startBtn.textContent = 'Start';
+      } else {
+        startBtn.textContent = 'Pause';
+        timerId = setInterval(() => {
+          if (timeLeft > 0) {
+            timeLeft--;
+            updateDisplay();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            startBtn.textContent = 'Start';
+            sessions++;
+            countEl.textContent = sessions;
+            alert('Time is up!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      startBtn.textContent = 'Start';
+      timeLeft = duration;
+      updateDisplay();
+    }
+  </script>
+</body>
+</html>
